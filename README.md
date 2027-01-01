@@ -1,225 +1,213 @@
-# 🎖️ Military AI Screening System
+# Vanguard Military AI Screening
 
-AI-powered military candidate screening system using deep learning for activity recognition and physical fitness assessment.
+> **Work in progress**
+>
+> Vanguard is an experimental Flask application for AI-assisted military candidate
+> pre-screening. It is not a validated or production-ready medical or recruitment
+> decision system. Candidate recommendations must be reviewed by qualified personnel.
 
-## 🚀 Features
+![Vanguard screening concept](docs/vanguard-screening.svg)
 
-- **Single Candidate Screening** - Test individual candidates with pre-loaded demo data
-- **Batch CSV Upload** - Process multiple candidates simultaneously from CSV files
-- **AI-Powered Predictions** - 1D-CNN model with ~95% accuracy on activity classification
-- **Biomarker Analysis** - Movement quality, fatigue index, and smoothness metrics
-- **Military Role Recommendations** - Based on physical fitness indicators
-- **Real-time Processing** - Instant results with confidence scores
-- **Export Results** - Download screening results as CSV
+## What this application does
 
-## 🎯 Activity Classifications
+Vanguard turns 561 wearable-sensor features into an activity prediction, a physical
+performance score, and a preliminary military-role recommendation.
 
-The system predicts 6 different activity levels:
-- WALKING
-- WALKING_UPSTAIRS
-- WALKING_DOWNSTAIRS
-- SITTING
-- STANDING
-- LAYING
+```mermaid
+flowchart LR
+    A[Candidate wears<br/>activity sensors] --> B[561 sensor features]
+    B --> C[Flask screening API]
+    C --> D[Scaler]
+    D --> E[1D CNN model]
+    E --> F[Activity & confidence]
+    F --> G[Decision & role guidance]
+    G --> H[Dashboard / CSV export]
 
-## 📊 Input Data Format
-
-The system analyzes **561 sensor features** from wearable devices:
-- Accelerometer data (3-axis)
-- Gyroscope data (3-axis)
-- Time and frequency domain features
-- Statistical measurements (mean, std, min, max, etc.)
-
-## 🛠️ Technology Stack
-
-- **Backend**: Flask 2.3.3
-- **AI/ML**: TensorFlow 2.20.0 (1D-CNN architecture)
-- **Data Processing**: NumPy, Pandas, Scikit-learn
-- **Production Server**: Gunicorn
-- **Deployment**: Render (cloud platform)
-
-## 📁 Repository Structure
-
-```
-military_ai_deploy/
-├── app.py                          # Main Flask application
-├── kg.py                           # Knowledge graph helper
-├── requirements.txt                # Python dependencies
-├── runtime.txt                     # Python version
-├── Procfile                        # Process configuration
-├── render.yaml                     # Render deployment config
-├── gunicorn_conf.py               # Gunicorn configuration
-├── sample_candidates.csv          # Sample test data (3 candidates)
-├── military_screening_cnn.7z      # Trained 1D-CNN model (compressed)
-├── scaler.pkl                     # Feature scaler
-├── label_encoder.pkl              # Activity label encoder
-├── military_knowledge_graph.pkl   # Knowledge graph for recommendations
-└── templates/
-    └── index.html                 # Web interface with tabs
+    I[Administrator] --> J[One candidate form]
+    I --> K[Bulk CSV import]
+    J --> C
+    K --> C
 ```
 
-## 🚀 Quick Start - Local Deployment
+### Current interface
 
-### Prerequisites
-- Python 3.11+
+- Professional responsive dashboard
+- Light and dark themes
+- Administrator sign-in and logout presentation
+- Single-candidate screening form
+- Drag-and-drop or file-picker CSV import
+- Candidate registry and recent screening views
+- Screening report table and CSV export
+- Settings for appearance and model status
+- Fitness-themed military cartoon watermark
+
+### Current AI output
+
+The loaded 1D-CNN predicts an activity and confidence score. The application then:
+
+- Produces a PASS, CONDITIONAL PASS, or FAIL decision
+- Reports a performance score and movement biomarkers
+- Suggests example military roles
+- Estimates a low, moderate, or high risk level
+
+## Repository map
+
+```text
+MIilitary-AI/
+├── app.py                          Flask routes, model loading, scoring, CSV processing
+├── kg.py                           Knowledge graph implementation
+├── templates/
+│   └── index.html                  Complete admin dashboard UI
+├── docs/
+│   └── vanguard-screening.svg      README concept illustration
+├── military_screening_cnn.h5       Trained 1D-CNN model
+├── military_screening_cnn.7z       Archived model
+├── scaler.pkl                      Fitted feature scaler
+├── label_encoder.pkl               Activity label encoder
+├── military_knowledge_graph.pkl    Role and risk knowledge graph
+├── sample_candidates.csv           Example candidate data
+├── requirements.txt                Python dependencies
+├── render.yaml                    Render deployment configuration
+├── gunicorn_conf.py               Production server settings
+├── Procfile                       Process startup command
+└── runtime.txt                    Python runtime version
+```
+
+## Screening workflow
+
+```mermaid
+sequenceDiagram
+    actor Admin
+    participant UI as Web Dashboard
+    participant API as Flask API
+    participant ML as CNN + Scaler
+    participant KG as Role Guidance
+
+    Admin->>UI: Enter candidate or upload CSV
+    UI->>API: POST candidate sensor data
+    API->>ML: Scale 561 features
+    ML-->>API: Activity, confidence
+    API->>KG: Map biomarkers to roles
+    KG-->>API: Recommended roles and risks
+    API-->>UI: Decision and report
+    Admin->>UI: Review or export results
+```
+
+## CSV format
+
+The bulk-import endpoint expects 561 numeric feature columns per candidate.
+
+The application also recognizes these optional metadata columns:
+
+| Column | Purpose |
+|---|---|
+| `candidate_id` or `id` | Candidate identifier |
+| `name` | Candidate display name |
+| `age` | Candidate age |
+| `gender` | Candidate gender |
+
+Download the generated template from the **CSV Import** page or from:
+
+```text
+GET /download-template
+```
+
+The template includes `candidate_id`, `name`, `age`, `gender`, and 561 feature columns.
+
+## Run locally
+
+### Requirements
+
+- Python 3.11 or newer
 - pip
+- Approximately 500 MB of available memory
 
-### Installation
+### Start
 
-1. Clone the repository:
-```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
-cd YOUR_REPO_NAME
-```
-
-2. Create virtual environment:
 ```bash
 python -m venv venv
-```
-
-3. Activate virtual environment:
-- Windows: `venv\Scripts\activate`
-- Mac/Linux: `source venv/bin/activate`
-
-4. Install dependencies:
-```bash
+source venv/bin/activate
 pip install -r requirements.txt
-```
-
-5. Run the application:
-```bash
 python app.py
 ```
 
-6. Open browser:
-```
+Open:
+
+```text
 http://localhost:5000
 ```
 
-## ☁️ Deploy to Render
+On this repository's Codespaces environment, the app can also be started with:
 
-### Option 1: One-Click Deploy (using render.yaml)
-
-1. Fork/Clone this repository
-2. Sign up at [Render](https://render.com)
-3. Click "New +" → "Blueprint"
-4. Connect your repository
-5. Deploy automatically!
-
-### Option 2: Manual Deploy
-
-1. Create account at [Render](https://render.com)
-2. Click "New +" → "Web Service"
-3. Connect your GitHub repository
-4. Configure:
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `gunicorn app:app`
-   - **Environment Variables**:
-     - `PORT` = `10000`
-     - `PYTHON_VERSION` = `3.11.0`
-5. Click "Create Web Service"
-6. Wait 5-10 minutes for deployment
-
-Your app will be live at: `https://YOUR-APP-NAME.onrender.com`
-
-## 📝 How to Use
-
-### Single Candidate Testing
-
-1. Go to the **"Single Candidate"** tab
-2. Click any demo candidate button (Excellent/Average/Poor)
-3. View instant results with:
-   - Predicted activity
-   - Confidence score
-   - Biomarker metrics
-   - Military role recommendations
-
-### Batch CSV Upload
-
-1. Go to the **"Batch CSV Upload"** tab
-2. Click **"Download CSV Template"** to get the format
-3. Fill in candidate data (561 features per candidate)
-4. Upload your CSV file
-5. Click **"Upload & Process"**
-6. View results for all candidates
-7. Export results as CSV for records
-
-### CSV Format
-
-Required columns (563 total):
-- `candidate_id` - Unique identifier
-- `name` - Candidate's full name
-- `age` - Candidate's age
-- `feature_1` to `feature_561` - Sensor measurements
-
-Example provided in `sample_candidates.csv`
-
-## 🧪 Testing
-
-A sample CSV file with 3 test candidates is included:
-- CAND001: John Smith, age 25
-- CAND002: Jane Doe, age 28
-- CAND003: Mike Johnson, age 30
-
-Use this file to test the batch upload feature.
-
-## 📊 Model Performance
-
-- **Architecture**: 1D Convolutional Neural Network
-- **Accuracy**: ~95% on test set
-- **Training Data**: UCI HAR Dataset (10,299 samples)
-- **Features**: 561 time and frequency domain features
-- **Classes**: 6 activity types
-
-## 🔒 Security Notes
-
-- This is a demonstration system
-- Not intended for production military use without proper validation
-- Model should be retrained on actual military screening data
-- Ensure GDPR/privacy compliance when handling candidate data
-
-## 📄 License
-
-MIT License - See LICENSE file for details
-
-## 👥 Contributing
-
-Contributions welcome! Please:
-1. Fork the repository
-2. Create feature branch
-3. Make your changes
-4. Submit pull request
-
-## 🐛 Issues
-
-Report bugs or request features via GitHub Issues
-
-## 📞 Support
-
-For questions or support, open an issue on GitHub
-
-## 🎓 Citation
-
-If using this system for research, please cite:
-```
-Military AI Screening System
-Deep Learning for Military Candidate Assessment
-2025
+```bash
+PORT=5001 venv/bin/python app.py
 ```
 
-## ⚡ Performance
+## Main routes
 
-- **Prediction Time**: <100ms per candidate
-- **Batch Processing**: ~500 candidates per minute
-- **Model Size**: 23MB (compressed)
-- **Memory Usage**: ~500MB (with model loaded)
+| Route | Method | Purpose |
+|---|---|---|
+| `/` | GET | Web dashboard |
+| `/health` | GET | Model and component status |
+| `/predict` | POST | Screen one candidate |
+| `/batch-predict` | POST | Screen candidates from CSV |
+| `/download-template` | GET | Download the CSV template |
+| `/download-results` | POST | Export screening results |
 
-## 🔄 Updates
+Example single-candidate payload:
 
-Check releases for latest features and improvements
+```json
+{
+  "candidate_id": "VG-2027-001",
+  "sensor_data": [0.12, -0.5, 0.81]
+}
+```
 
----
+The `sensor_data` array must contain exactly 561 numeric values for screening.
 
-**Built with ❤️ using TensorFlow and Flask**
+## Development status
 
-**Status**: ✅ Production Ready
+### Working now
+
+- Flask server and AI model loading
+- Single-candidate inference
+- CSV batch processing
+- CSV template and results download
+- Responsive dashboard, light/dark themes, and settings
+- Candidate registry in the browser session
+- Logout/sign-in interface
+
+### Still incomplete
+
+- Secure server-side authentication and authorization
+- Persistent candidate database
+- Audit logs and role-based access control
+- Real wearable-device ingestion
+- Formal model validation and calibration
+- Production-grade privacy, retention, and consent controls
+- Real military eligibility or medical policy integration
+- Automated tests and CI
+- Deployment secrets and database configuration
+
+## Responsible-use boundary
+
+This repository demonstrates a data-screening workflow. It must not be used alone to:
+
+- Determine medical fitness
+- Disqualify a person
+- Replace a licensed clinician or trained recruiting officer
+- Make decisions from an unvalidated model
+- Process real candidate data without legal, privacy, and informed-consent controls
+
+## Deployment
+
+The repository includes `render.yaml`, `Procfile`, and `gunicorn_conf.py` for Render or
+Gunicorn deployment.
+
+Typical Gunicorn start:
+
+```bash
+gunicorn --config gunicorn_conf.py app:app
+```
+
+Before deployment, configure a real authentication service and persistent storage.

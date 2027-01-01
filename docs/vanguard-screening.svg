@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="390" viewBox="0 0 1100 390" role="img" aria-labelledby="title description">
+  <title id="title">Vanguard candidate wearable screening concept</title>
+  <description id="description">Military trainees run outside while an administrator reviews wearable sensor data on a computer.</description>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9eee6"/>
+      <stop offset="1" stop-color="#cbd5c5"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#233128"/>
+      <stop offset="1" stop-color="#0e1511"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1100" height="390" rx="24" fill="#f7f8f5"/>
+  <rect x="24" y="24" width="1052" height="342" rx="18" fill="url(#sky)" stroke="#d8ded5"/>
+  <circle cx="956" cy="85" r="38" fill="#f1dca4" opacity=".85"/>
+  <path d="M24 270 C170 230 300 260 430 225 C590 182 745 230 1076 182 L1076 366 L24 366Z" fill="#8fa184" opacity=".35"/>
+  <path d="M24 318 C210 282 360 322 540 278 C720 235 880 278 1076 238 L1076 366 L24 366Z" fill="#66765e" opacity=".25"/>
+
+  <!-- data link -->
+  <path d="M260 230 C390 170 510 170 650 210" fill="none" stroke="#66806b" stroke-width="5" stroke-dasharray="12 10"/>
+  <circle cx="390" cy="184" r="7" fill="#66806b"/>
+  <circle cx="520" cy="174" r="7" fill="#66806b"/>
+  <path d="M255 229 l22-18" fill="none" stroke="#66806b" stroke-width="5"/>
+
+  <!-- runner one -->
+  <g transform="translate(112 145)" stroke="#26352a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="90" cy="25" r="20" fill="#b9a58a" stroke="#26352a"/>
+    <path d="M78 40 L58 92 L12 122" fill="none"/>
+    <path d="M58 92 L100 130" fill="none"/>
+    <path d="M66 54 L20 82" fill="none"/>
+    <path d="M66 54 L108 40" fill="none"/>
+    <path d="M12 122 L2 150 M100 130 L128 150" fill="none"/>
+  </g>
+  <rect x="188" y="188" width="38" height="18" rx="9" fill="#66806b"/>
+  <circle cx="207" cy="197" r="5" fill="#dde7db"/>
+
+  <!-- runner two -->
+  <g transform="translate(300 160)" stroke="#26352a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="70" cy="20" r="18" fill="#c5ae8d"/>
+    <path d="M64 38 L50 84 L18 112"/>
+    <path d="M50 84 L88 118"/>
+    <path d="M55 51 L20 72 M55 51 L92 44"/>
+    <path d="M18 112 L4 138 M88 118 L112 138"/>
+  </g>
+  <rect x="363" y="205" width="34" height="16" rx="8" fill="#66806b"/>
+  <circle cx="380" cy="213" r="4" fill="#dde7db"/>
+
+  <!-- workstation -->
+  <g>
+    <rect x="690" y="112" width="310" height="205" rx="14" fill="#26342b"/>
+    <rect x="706" y="128" width="278" height="162" rx="8" fill="url(#screen)"/>
+    <rect x="823" y="317" width="44" height="29" rx="4" fill="#26342b"/>
+    <rect x="770" y="345" width="150" height="12" rx="6" fill="#26342b"/>
+
+    <!-- monitor dashboard -->
+    <text x="728" y="154" fill="#eef4ec" font-family="Arial, sans-serif" font-size="16" font-weight="700">CANDIDATE VITALS</text>
+    <rect x="728" y="172" width="112" height="58" rx="7" fill="#304537"/>
+    <text x="742" y="193" fill="#a8b9a7" font-family="Arial, sans-serif" font-size="10">HEART RATE</text>
+    <text x="742" y="218" fill="#f4f7f2" font-family="Arial, sans-serif" font-size="24" font-weight="700">148</text>
+    <rect x="852" y="172" width="112" height="58" rx="7" fill="#304537"/>
+    <text x="866" y="193" fill="#a8b9a7" font-family="Arial, sans-serif" font-size="10">STATUS</text>
+    <text x="866" y="218" fill="#b5d2b4" font-family="Arial, sans-serif" font-size="18" font-weight="700">PASS</text>
+
+    <polyline points="728,266 748,258 768,262 788,240 808,248 828,232 848,244 868,236 888,248 908,228 928,237 948,219" fill="none" stroke="#91b590" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- administrator -->
+  <g transform="translate(618 154)" stroke="#26352a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="55" cy="22" r="19" fill="#bda889"/>
+    <path d="M55 41 L48 96 L18 132 M48 96 L82 132"/>
+    <path d="M50 58 L14 75 M50 58 L82 82 L104 104"/>
+  </g>
+  <rect x="665" y="240" width="42" height="14" rx="7" fill="#4e684f"/>
+  <circle cx="686" cy="247" r="4" fill="#dce7d9"/>
+
+  <!-- ground and subtle frame -->
+  <path d="M24 366 H1076" stroke="#bbc7b5" stroke-width="2"/>
+</svg>
