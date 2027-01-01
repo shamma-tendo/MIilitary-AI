@@ -12,6 +12,51 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
+            --watermark-color: rgba(255, 255, 255, 0.12);
+        }
+        .fitness-watermark {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            width: min(760px, 82vw);
+            height: 250px;
+            transform: translateX(-50%);
+            color: var(--watermark-color);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.9;
+        }
+        .fitness-watermark svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        .fitness-watermark .figure {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .fitness-watermark .ground {
+            stroke: currentColor;
+            stroke-width: 3;
+            opacity: 0.55;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                --watermark-color: rgba(255, 255, 255, 0.09);
+            }
+        }
+        body[data-theme="light"] {
+            --watermark-color: rgba(255, 255, 255, 0.12);
+        }
+        body[data-theme="dark"] {
+            --watermark-color: rgba(255, 255, 255, 0.09);
         }
         .container { 
             max-width: 1200px; 
@@ -235,6 +280,46 @@
     </style>
 </head>
 <body>
+    <div class="fitness-watermark" aria-hidden="true">
+        <svg viewBox="0 0 760 250" role="presentation">
+            <line class="ground" x1="20" y1="220" x2="740" y2="220"/>
+
+            <!-- Jogging soldier -->
+            <g class="figure" transform="translate(58 18)">
+                <circle cx="55" cy="35" r="18"/>
+                <path d="M55 53 L48 108 L20 145 M48 108 L82 145"/>
+                <path d="M50 69 L18 92 M50 69 L82 55"/>
+                <path d="M20 145 L5 170 M82 145 L106 168"/>
+                <path d="M43 35 L67 35"/>
+            </g>
+
+            <!-- Push-up soldier -->
+            <g class="figure" transform="translate(245 18)">
+                <circle cx="36" cy="112" r="16"/>
+                <path d="M52 112 L132 112 L170 142"/>
+                <path d="M132 112 L145 75 M170 142 L190 142"/>
+                <path d="M52 112 L82 142 L112 142"/>
+                <path d="M28 112 L12 112"/>
+            </g>
+
+            <!-- Jumping-jack soldier -->
+            <g class="figure" transform="translate(455 18)">
+                <circle cx="76" cy="38" r="18"/>
+                <path d="M76 56 L76 126"/>
+                <path d="M76 78 L36 48 M76 78 L116 48"/>
+                <path d="M76 126 L38 175 M76 126 L114 175"/>
+                <path d="M35 48 L18 28 M117 48 L134 28"/>
+            </g>
+
+            <!-- Stretching soldier -->
+            <g class="figure" transform="translate(615 18)">
+                <circle cx="42" cy="46" r="18"/>
+                <path d="M42 64 L42 132 L18 176 M42 132 L68 176"/>
+                <path d="M42 82 L12 112 M42 82 L76 112"/>
+                <path d="M12 112 L6 132 M76 112 L84 132"/>
+            </g>
+        </svg>
+    </div>
     <div class="container">
         <div class="header">
             <h1>🎯 Military AI Pre-Screening System</h1>
