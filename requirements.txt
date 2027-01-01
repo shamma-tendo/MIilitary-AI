@@ -1,4 +1,4 @@
-tensorflow-cpu==2.22.1
+tensorflow-cpu==2.20.0
 flask==2.3.3
 numpy==2.1.0
 # Use scikit-learn 1.5.2 which supports NumPy 2.x and has prebuilt wheels
