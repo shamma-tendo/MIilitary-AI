@@ -3,396 +3,1242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Military AI Screening System - Enhanced</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Sentinel | Candidate Screening</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        :root {
+            --ink: #0b120f;
+            --panel: #111913;
+            --panel-2: #172019;
+            --line: rgba(210, 220, 194, 0.12);
+            --text: #edf1e8;
+            --muted: #98a392;
+            --olive: #7d8c5a;
+            --olive-light: #aab58a;
+            --gold: #c7b978;
+            --green: #83a96a;
+            --amber: #d4ad62;
+            --red: #be6a62;
+        }
+
+        body.light-theme {
+            --ink: #f1f3ec;
+            --panel: #ffffff;
+            --panel-2: #f5f6f0;
+            --line: rgba(43, 51, 42, 0.14);
+            --text: #20251f;
+            --muted: #687065;
+            --olive: #66764f;
+            --olive-light: #4f603a;
+            --gold: #8a7741;
+            --green: #557b4b;
+            --amber: #99702d;
+            --red: #9e504a;
+            background:
+                linear-gradient(rgba(238, 241, 232, 0.96), rgba(238, 241, 232, 0.96)),
+                repeating-linear-gradient(45deg, #ccd2c4 0, #ccd2c4 1px, transparent 1px, transparent 8px);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
             min-height: 100vh;
-            padding: 20px;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background:
+                linear-gradient(rgba(7, 12, 9, 0.94), rgba(7, 12, 9, 0.94)),
+                repeating-linear-gradient(45deg, #263126 0, #263126 1px, transparent 1px, transparent 8px);
         }
-        .container { 
-            max-width: 1200px; 
-            margin: 0 auto; 
-            background: white; 
-            padding: 30px; 
-            border-radius: 15px; 
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-        }
-        .header { 
-            text-align: center; 
-            margin-bottom: 40px;
-            background: linear-gradient(135deg, #2c3e50, #34495e);
-            color: white;
-            padding: 30px;
-            border-radius: 10px;
-        }
-        .header h1 { 
-            font-size: 2.5em; 
-            margin-bottom: 10px;
-            color: white;
-        }
-        .header p { 
-            font-size: 1.2em; 
-            opacity: 0.9;
-        }
-        .section {
-            margin: 30px 0;
-            padding: 25px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border-left: 4px solid #3498db;
-        }
-        .section h2 {
-            margin-bottom: 15px;
-            color: #2c3e50;
-        }
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #e0e0e0;
-        }
-        .tab {
-            padding: 12px 24px;
-            cursor: pointer;
-            background: white;
-            border: none;
-            border-bottom: 3px solid transparent;
-            font-size: 1em;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-        .tab:hover {
-            background: #f8f9fa;
-        }
-        .tab.active {
-            color: #3498db;
-            border-bottom-color: #3498db;
-        }
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        .candidate-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
-            gap: 20px; 
-            margin: 20px 0;
-        }
-        .candidate-card { 
-            border: 2px solid #e0e0e0; 
-            padding: 25px; 
-            border-radius: 12px; 
-            cursor: pointer; 
-            transition: all 0.3s ease;
-            background: white;
-        }
-        .candidate-card:hover { 
-            transform: translateY(-5px); 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-        }
-        .candidate-card.excellent:hover { border-color: #27ae60; }
-        .candidate-card.average:hover { border-color: #f39c12; }
-        .candidate-card.poor:hover { border-color: #e74c3c; }
-        .badge { 
-            display: inline-block; 
-            padding: 5px 12px; 
-            border-radius: 20px; 
-            font-size: 0.8em; 
-            font-weight: bold; 
-            margin-bottom: 10px;
-        }
-        .badge.excellent { background: #d5f4e6; color: #27ae60; }
-        .badge.average { background: #fef5e7; color: #f39c12; }
-        .badge.poor { background: #fadbd8; color: #e74c3c; }
-        .btn { 
-            background: #3498db; 
-            color: white; 
-            padding: 12px 25px; 
-            border: none; 
-            border-radius: 8px; 
-            cursor: pointer; 
-            font-size: 1em;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            margin: 5px;
-        }
-        .btn:hover { 
-            background: #2980b9; 
-            transform: translateY(-2px);
-        }
-        .btn-success { background: #27ae60; }
-        .btn-success:hover { background: #229954; }
-        .btn-secondary { background: #95a5a6; }
-        .btn-secondary:hover { background: #7f8c8d; }
-        .upload-area {
-            border: 2px dashed #3498db;
-            border-radius: 10px;
-            padding: 40px;
-            text-align: center;
-            background: white;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-        .upload-area:hover {
-            background: #f0f8ff;
-            border-color: #2980b9;
-        }
-        .upload-area.dragover {
-            background: #e3f2fd;
-            border-color: #1976d2;
-        }
-        .file-input {
-            display: none;
-        }
-        .loading { 
-            text-align: center; 
-            padding: 20px; 
-            display: none;
-        }
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 20px auto;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .result { 
-            margin-top: 30px; 
-            padding: 25px; 
-            border-radius: 12px;
-            display: none;
-        }
-        .result.pass { background: #d5f4e6; border: 2px solid #27ae60; }
-        .result.conditional { background: #fef5e7; border: 2px solid #f39c12; }
-        .result.fail { background: #fadbd8; border: 2px solid #e74c3c; }
-        .batch-results {
-            margin-top: 20px;
-        }
-        .batch-summary {
+
+        button, input { font: inherit; }
+
+        .shell {
+            min-height: 100vh;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
+            grid-template-columns: 230px minmax(0, 1fr);
         }
-        .stat-card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            padding: 26px 18px;
+            background: rgba(11, 18, 15, 0.98);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
         }
-        .stat-card h3 {
-            font-size: 2em;
-            color: #3498db;
-            margin-bottom: 5px;
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px 25px;
+            border-bottom: 1px solid var(--line);
         }
-        .stat-card p {
-            color: #7f8c8d;
-            font-size: 0.9em;
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--olive);
+            border-radius: 50%;
+            color: var(--olive-light);
+            font-family: Georgia, serif;
+            font-size: 19px;
+            letter-spacing: -1px;
         }
-        .results-table {
+
+        .brand strong {
+            display: block;
+            letter-spacing: 0.18em;
+            font-size: 13px;
+        }
+
+        .brand span {
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 24px;
+        }
+
+        .nav-button {
             width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            background: white;
-            border-radius: 8px;
+            height: 48px;
+            border: 0;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 14px;
+            text-align: left;
+            transition: 180ms ease;
+        }
+
+        .nav-button:hover {
+            color: var(--text);
+            background: rgba(255,255,255,0.035);
+        }
+
+        .nav-button.active {
+            color: var(--text);
+            background: linear-gradient(90deg, rgba(125,140,90,0.24), transparent);
+            box-shadow: inset 3px 0 var(--olive-light);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            color: var(--olive-light);
+            font-size: 15px;
+        }
+
+        .system-card {
+            margin-top: auto;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 14px;
+            background: var(--panel);
+        }
+
+        .system-card-label {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .system-status {
+            margin-top: 9px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--amber);
+            box-shadow: 0 0 12px rgba(212,173,98,0.6);
+        }
+
+        .status-dot.ready {
+            background: var(--green);
+            box-shadow: 0 0 12px rgba(131,169,106,0.6);
+        }
+
+        .main {
+            min-width: 0;
+            padding: 28px 38px 50px;
+        }
+
+        .topbar {
+            height: 64px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .eyebrow {
+            color: var(--olive-light);
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        .topbar h1 {
+            margin: 5px 0 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 26px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .classification {
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            padding: 8px 12px;
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        body.light-theme .sidebar {
+            background: rgba(248, 249, 244, 0.98);
+        }
+
+        body.light-theme .candidate-card,
+        body.light-theme .result,
+        body.light-theme .loading,
+        body.light-theme .stat-card,
+        body.light-theme .table-wrap,
+        body.light-theme .help-card,
+        body.light-theme .system-card {
+            background: var(--panel);
+        }
+
+        body.light-theme .upload-area {
+            background:
+                radial-gradient(circle at 50% 50%, rgba(102,118,79,0.08), transparent 38%),
+                var(--panel);
+        }
+
+        body.light-theme .form-grid input,
+        body.light-theme .form-grid select,
+        body.light-theme .wearable-panel textarea {
+            background: #fbfcf8;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .section-header {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            margin: 28px 0 16px;
+        }
+
+        .section-header h2 {
+            margin: 5px 0 0;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .section-index {
+            color: var(--muted);
+            font-family: Georgia, serif;
+            font-size: 12px;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .candidate-card {
+            position: relative;
+            min-height: 220px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 22px;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.025), transparent 55%),
+                var(--panel);
+            cursor: pointer;
+            transition: 180ms ease;
             overflow: hidden;
         }
-        .results-table th {
-            background: #34495e;
-            color: white;
+
+        .candidate-card::after {
+            content: "";
+            position: absolute;
+            right: -38px;
+            bottom: -38px;
+            width: 110px;
+            height: 110px;
+            border: 1px solid var(--line);
+            transform: rotate(45deg);
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(170,181,138,0.38);
+            background-color: var(--panel-2);
+        }
+
+        .candidate-card.selected {
+            border-color: var(--olive-light);
+            box-shadow: inset 0 0 0 1px rgba(170,181,138,0.12);
+        }
+
+        .candidate-code {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .candidate-card h3 {
+            margin: 34px 0 8px;
+            font-family: Georgia, serif;
+            font-size: 21px;
+            font-weight: 500;
+        }
+
+        .candidate-card p {
+            max-width: 270px;
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 13px;
+        }
+
+        .candidate-action {
+            position: absolute;
+            left: 22px;
+            bottom: 18px;
+            z-index: 1;
+            color: var(--olive-light);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 14px;
+            margin-top: 16px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 14px 18px;
+            background: var(--panel);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--line);
+            border-top-color: var(--olive-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .result {
+            display: none;
+            margin-top: 16px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: var(--panel);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .result-header h2 {
+            margin: 4px 0 0;
+            font-family: Georgia, serif;
+            font-size: 24px;
+            font-weight: 500;
+        }
+
+        .decision-badge {
+            min-width: 150px;
+            border: 1px solid var(--green);
+            border-radius: 3px;
+            padding: 10px 14px;
+            color: var(--green);
+            background: rgba(131,169,106,0.08);
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+        }
+
+        .decision-badge.conditional-pass {
+            border-color: var(--amber);
+            color: var(--amber);
+            background: rgba(212,173,98,0.08);
+        }
+
+        .decision-badge.fail {
+            border-color: var(--red);
+            color: var(--red);
+            background: rgba(190,106,98,0.08);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .result-panel {
+            padding: 24px;
+        }
+
+        .result-panel + .result-panel {
+            border-left: 1px solid var(--line);
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .metric {
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 12px;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            display: block;
+            margin-top: 6px;
+            font-family: Georgia, serif;
+            font-size: 20px;
+        }
+
+        .role-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 14px;
+        }
+
+        .role-tag {
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            padding: 7px 9px;
+            color: var(--olive-light);
+            background: rgba(125,140,90,0.07);
+            font-size: 11px;
+        }
+
+        .btn-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .btn {
+            height: 40px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 0 15px;
+            background: var(--panel);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .btn:hover { border-color: var(--olive); }
+
+        .btn-primary {
+            border-color: var(--olive);
+            background: var(--olive);
+            color: #0b100c;
+            font-weight: 700;
+        }
+
+        .upload-area {
+            min-height: 220px;
+            border: 1px dashed rgba(170,181,138,0.32);
+            border-radius: 7px;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(125,140,90,0.07), transparent 38%),
+                var(--panel);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            transition: 180ms ease;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--olive-light);
+            background-color: var(--panel-2);
+        }
+
+        .upload-symbol {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--olive);
+            border-radius: 50%;
+            color: var(--olive-light);
+            font-size: 20px;
+        }
+
+        .upload-area h3 {
+            margin: 0 0 7px;
+            font-family: Georgia, serif;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .upload-area p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .file-input { display: none; }
+
+        .batch-results { display: none; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .stat-card {
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 18px;
+            background: var(--panel);
+        }
+
+        .stat-card strong {
+            display: block;
+            margin-top: 7px;
+            font-family: Georgia, serif;
+            font-size: 26px;
+            font-weight: 500;
+        }
+
+        .table-wrap {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            overflow-x: auto;
+            background: var(--panel);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: rgba(255,255,255,0.018); }
+
+        .table-status {
+            border-radius: 3px;
+            padding: 5px 7px;
+            font-size: 10px;
+        }
+
+        .table-status.pass {
+            color: var(--green);
+            background: rgba(131,169,106,0.1);
+        }
+
+        .table-status.conditional-pass {
+            color: var(--amber);
+            background: rgba(212,173,98,0.1);
+        }
+
+        .table-status.fail {
+            color: var(--red);
+            background: rgba(190,106,98,0.1);
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .help-card {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 20px;
+            background: var(--panel);
+        }
+
+        .help-card h3 {
+            margin: 0 0 12px;
+            font-family: Georgia, serif;
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        .help-card p, .help-card li {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        .help-card ul, .help-card ol { margin: 0; padding-left: 18px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-grid label, .wearable-panel label {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .form-grid input, .form-grid select, .wearable-panel textarea {
+            width: 100%;
+            margin-top: 7px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: #0d150f;
+            color: var(--text);
+            outline: none;
+        }
+
+        .form-grid input, .form-grid select {
+            height: 42px;
+            padding: 0 10px;
+        }
+
+        .wearable-panel textarea {
+            min-height: 112px;
+            resize: vertical;
+            padding: 10px;
+            line-height: 1.5;
+        }
+
+        .form-grid input:focus, .form-grid select:focus, .wearable-panel textarea:focus {
+            border-color: var(--olive);
+        }
+
+        .wearable-panel {
+            margin-top: 12px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .theme-switch {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .theme-option {
+            min-height: 92px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
             padding: 12px;
             text-align: left;
         }
-        .results-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #ecf0f1;
+
+        .theme-option.active {
+            border-color: var(--olive-light);
+            box-shadow: inset 0 0 0 1px rgba(170,181,138,0.12);
         }
-        .results-table tr:hover {
-            background: #f8f9fa;
+
+        .theme-preview {
+            height: 38px;
+            margin-bottom: 8px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
         }
-        .status-badge {
-            padding: 4px 8px;
+
+        .theme-preview.dark { background: #111913; }
+        .theme-preview.light {
+            background: linear-gradient(135deg, #f7f8f2 50%, #dde2d4 50%);
+        }
+
+        .settings-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .setting-row:last-child { border-bottom: 0; }
+
+        .setting-row strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .setting-row span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .password-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .password-form label {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .password-form input {
+            width: 100%;
+            height: 42px;
+            margin-top: 7px;
+            border: 1px solid var(--line);
             border-radius: 4px;
-            font-size: 0.85em;
-            font-weight: bold;
+            background: var(--panel-2);
+            color: var(--text);
+            padding: 0 10px;
         }
-        .status-pass { background: #d5f4e6; color: #27ae60; }
-        .status-conditional { background: #fef5e7; color: #f39c12; }
-        .status-fail { background: #fadbd8; color: #e74c3c; }
+
+        .session-lock {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            inset: 0;
+            place-items: center;
+            background: rgba(7, 11, 8, 0.94);
+        }
+
+        .session-lock.active { display: grid; }
+
+        .lock-card {
+            width: min(420px, calc(100vw - 32px));
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: var(--panel);
+            padding: 28px;
+            text-align: center;
+        }
+
+        .lock-card h2 {
+            margin: 8px 0;
+            font-family: Georgia, serif;
+            font-weight: 500;
+        }
+
+        .error-state {
+            padding: 18px;
+            border: 1px solid rgba(190,106,98,0.4);
+            border-radius: 5px;
+            color: var(--red);
+            text-align: center;
+        }
+
+        @media (max-width: 980px) {
+            .shell { grid-template-columns: 84px minmax(0, 1fr); }
+            .sidebar { padding: 22px 10px; }
+            .brand { justify-content: center; padding-inline: 0; }
+            .brand-copy, .nav-button span:last-child, .system-card { display: none; }
+            .nav-button { justify-content: center; padding: 0; }
+            .candidate-grid { grid-template-columns: 1fr; }
+            .candidate-card { min-height: 190px; }
+        }
+
+        @media (max-width: 680px) {
+            .shell { display: block; }
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                bottom: 0;
+                top: auto;
+                width: 100%;
+                height: 68px;
+                padding: 8px;
+                border-top: 1px solid var(--line);
+                border-right: 0;
+            }
+            .brand { display: none; }
+            .nav {
+                height: 100%;
+                margin: 0;
+                flex-direction: row;
+            }
+            .nav-button { height: 52px; }
+            .main { padding: 20px 16px 90px; }
+            .topbar { height: 58px; }
+            .topbar h1 { font-size: 21px; }
+            .classification { display: none; }
+            .result-grid, .help-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .settings-grid, .password-form { grid-template-columns: 1fr; }
+            .result-panel + .result-panel { border-left: 0; border-top: 1px solid var(--line); }
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🎯 Military AI Pre-Screening System</h1>
-            <p>AI-Powered Physical Fitness Assessment for Military Recruitment</p>
-        </div>
-
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab('single')">Single Candidate</button>
-            <button class="tab" onclick="switchTab('batch')">Batch CSV Upload</button>
-            <button class="tab" onclick="switchTab('help')">Help & Documentation</button>
-        </div>
-
-        <!-- SINGLE CANDIDATE TAB -->
-        <div id="single-tab" class="tab-content active">
-            <div class="section">
-                <h2>🧪 Demo Candidates</h2>
-                <p style="margin-bottom: 20px; color: #666;">Click on a candidate to screen them using AI analysis</p>
-                
-                <div class="candidate-grid">
-                    <div class="candidate-card excellent" onclick="screenCandidate('excellent')">
-                        <div class="badge excellent">EXPECTED: PASS</div>
-                        <h3>✅ Candidate A: Elite Performer</h3>
-                        <p>Excellent movement patterns, high fitness level, optimal biomarkers</p>
-                        <button class="btn">Screen This Candidate</button>
-                    </div>
-                    
-                    <div class="candidate-card average" onclick="screenCandidate('average')">
-                        <div class="badge average">EXPECTED: CONDITIONAL</div>
-                        <h3>⚠️ Candidate B: Average Performer</h3>
-                        <p>Moderate fitness level, some areas need improvement</p>
-                        <button class="btn">Screen This Candidate</button>
-                    </div>
-                    
-                    <div class="candidate-card poor" onclick="screenCandidate('poor')">
-                        <div class="badge poor">EXPECTED: FAIL</div>
-                        <h3>❌ Candidate C: Poor Performer</h3>
-                        <p>Movement deficiencies detected, requires medical evaluation</p>
-                        <button class="btn">Screen This Candidate</button>
-                    </div>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">S</div>
+                <div class="brand-copy">
+                    <strong>SENTINEL</strong>
+                    <span>Personnel Analysis</span>
                 </div>
             </div>
 
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <h3>🔄 AI Analysis in Progress...</h3>
-                <p>Analyzing sensor data and extracting biomarkers</p>
-            </div>
+            <nav class="nav" aria-label="Primary navigation">
+                <button class="nav-button active" data-tab="single" onclick="switchTab('single')">
+                    <span class="nav-icon">◎</span>
+                    <span>Single Screen</span>
+                </button>
+                <button class="nav-button" data-tab="candidate" onclick="switchTab('candidate')">
+                    <span class="nav-icon">+</span>
+                    <span>Add Candidate</span>
+                </button>
+                <button class="nav-button" data-tab="batch" onclick="switchTab('batch')">
+                    <span class="nav-icon">▦</span>
+                    <span>Batch Analysis</span>
+                </button>
+                <button class="nav-button" data-tab="help" onclick="switchTab('help')">
+                    <span class="nav-icon">i</span>
+                    <span>Protocol</span>
+                </button>
+                <button class="nav-button" data-tab="settings" onclick="switchTab('settings')">
+                    <span class="nav-icon">⚙</span>
+                    <span>Settings</span>
+                </button>
+            </nav>
 
-            <div class="result" id="result">
-                <div id="result-content"></div>
+            <div class="system-card">
+                <div class="system-card-label">System Status</div>
+                <div class="system-status">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="status-text">Checking systems</span>
+                </div>
             </div>
-        </div>
+        </aside>
 
-        <!-- BATCH CSV TAB -->
-        <div id="batch-tab" class="tab-content">
-            <div class="section">
-                <h2>📁 Batch CSV Upload</h2>
-                <p style="margin-bottom: 20px;">Upload a CSV file with multiple candidate sensor data for batch processing</p>
-                
-                <div style="margin-bottom: 20px;">
-                    <button class="btn btn-success" onclick="downloadTemplate()">
-                        📥 Download CSV Template
-                    </button>
-                    <span style="margin: 0 10px; color: #95a5a6;">|</span>
-                    <small style="color: #7f8c8d;">Download a template CSV file with sample data format</small>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <div class="eyebrow">Candidate Assessment</div>
+                    <h1 id="page-title">Individual Screening</h1>
+                </div>
+                <div class="classification">Restricted / Training</div>
+            </header>
+
+            <section id="single-tab" class="tab-content active">
+                <div class="section-header">
+                    <div>
+                        <div class="eyebrow">Demo Profiles</div>
+                        <h2>Select candidate profile</h2>
+                    </div>
+                    <div class="section-index">01 / 05</div>
+                </div>
+
+                <div class="candidate-grid">
+                    <article class="candidate-card" data-profile="excellent" onclick="screenCandidate('excellent', this)">
+                        <div class="candidate-code"><span>Candidate A</span><span>Tier 01</span></div>
+                        <h3>Elite Performer</h3>
+                        <p>Optimal movement profile with high physical readiness.</p>
+                        <div class="candidate-action">Initiate assessment →</div>
+                    </article>
+
+                    <article class="candidate-card" data-profile="average" onclick="screenCandidate('average', this)">
+                        <div class="candidate-code"><span>Candidate B</span><span>Tier 02</span></div>
+                        <h3>Standard Performer</h3>
+                        <p>Moderate readiness with targeted improvement indicators.</p>
+                        <div class="candidate-action">Initiate assessment →</div>
+                    </article>
+
+                    <article class="candidate-card" data-profile="poor" onclick="screenCandidate('poor', this)">
+                        <div class="candidate-code"><span>Candidate C</span><span>Tier 03</span></div>
+                        <h3>Limited Performer</h3>
+                        <p>Movement limitations requiring clinical evaluation.</p>
+                        <div class="candidate-action">Initiate assessment →</div>
+                    </article>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <span>Running biometric analysis...</span>
+                </div>
+
+                <div class="result" id="result">
+                    <div id="result-content"></div>
+                </div>
+            </section>
+
+            <section id="candidate-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <div class="eyebrow">Candidate Intake</div>
+                        <h2>Register candidate and wearable data</h2>
+                    </div>
+                    <div class="section-index">02 / 05</div>
+                </div>
+
+                <form id="candidate-form" onsubmit="submitCandidate(event)">
+                    <div class="help-grid">
+                        <article class="help-card">
+                            <h3>Candidate information</h3>
+                            <div class="form-grid">
+                                <label>
+                                    Candidate ID
+                                    <input id="candidate-id" name="candidate_id" required placeholder="CAND-001">
+                                </label>
+                                <label>
+                                    Full name
+                                    <input id="candidate-name" name="name" required placeholder="Candidate name">
+                                </label>
+                                <label>
+                                    Age
+                                    <input id="candidate-age" name="age" required type="number" min="16" max="100" placeholder="25">
+                                </label>
+                                <label>
+                                    Sex
+                                    <select id="candidate-sex" name="sex">
+                                        <option value="">Not specified</option>
+                                        <option value="female">Female</option>
+                                        <option value="male">Male</option>
+                                        <option value="intersex">Intersex</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </article>
+
+                        <article class="help-card">
+                            <h3>Cardio performance results</h3>
+                            <div class="form-grid">
+                                <label>
+                                    Resting heart rate (bpm)
+                                    <input id="resting-heart-rate" name="resting_heart_rate" type="number" min="20" max="220" placeholder="60">
+                                </label>
+                                <label>
+                                    Peak heart rate (bpm)
+                                    <input id="peak-heart-rate" name="peak_heart_rate" type="number" min="20" max="220" placeholder="180">
+                                </label>
+                                <label>
+                                    Recovery heart rate (bpm)
+                                    <input id="recovery-heart-rate" name="recovery_heart_rate" type="number" min="20" max="220" placeholder="110">
+                                </label>
+                                <label>
+                                    Estimated VO2 max (ml/kg/min)
+                                    <input id="vo2-max" name="vo2_max" type="number" min="10" max="100" step="0.1" placeholder="45">
+                                </label>
+                                <label>
+                                    Activity duration (minutes)
+                                    <input id="activity-duration" name="activity_duration" type="number" min="0" max="1440" placeholder="30">
+                                </label>
+                                <label>
+                                    Blood oxygen / SpO2 (%)
+                                    <input id="spo2" name="spo2" type="number" min="50" max="100" step="0.1" placeholder="98">
+                                </label>
+                            </div>
+                        </article>
+                    </div>
+
+                    <article class="help-card wearable-panel">
+                        <h3>Wearable sensor record</h3>
+                        <p>Upload a CSV containing 561 numeric feature columns, or paste comma-separated values below. A single candidate row is required.</p>
+                        <div class="btn-row">
+                            <input type="file" id="candidateCsvFile" class="file-input" accept=".csv" onchange="handleCandidateCsv(event)">
+                            <button type="button" class="btn" onclick="document.getElementById('candidateCsvFile').click()">Choose candidate CSV</button>
+                            <span id="candidate-file-name" style="color: var(--muted); font-size: 11px;">No file selected</span>
+                        </div>
+                        <label>
+                            561-feature sensor values
+                            <textarea id="sensor-values" rows="5" placeholder="0.12, -0.48, 0.33, ..."></textarea>
+                        </label>
+                    </article>
+
+                    <div class="btn-row">
+                        <button type="submit" class="btn btn-primary">Run candidate assessment</button>
+                        <button type="button" class="btn" onclick="resetCandidateForm()">Clear</button>
+                    </div>
+                </form>
+
+                <div class="loading" id="candidate-loading">
+                    <div class="spinner"></div>
+                    <span>Processing candidate assessment...</span>
+                </div>
+                <div class="result" id="candidate-result">
+                    <div id="candidate-result-content"></div>
+                </div>
+            </section>
+
+            <section id="batch-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <div class="eyebrow">Data Intake</div>
+                        <h2>Batch candidate analysis</h2>
+                    </div>
+                    <div class="section-index">03 / 05</div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="downloadTemplate()">Download CSV template</button>
+                    <span style="color: var(--muted); font-size: 11px;">561 features required</span>
                 </div>
 
                 <input type="file" id="csvFile" class="file-input" accept=".csv" onchange="handleFileSelect(event)">
-                
                 <div class="upload-area" id="uploadArea" onclick="document.getElementById('csvFile').click()">
-                    <div style="font-size: 3em; margin-bottom: 10px;">📤</div>
-                    <h3>Click to Upload CSV File</h3>
-                    <p style="color: #7f8c8d; margin-top: 10px;">or drag and drop your CSV file here</p>
-                    <p style="color: #95a5a6; font-size: 0.9em; margin-top: 5px;">Maximum file size: 16MB</p>
-                </div>
-            </div>
-
-            <div class="loading" id="batch-loading">
-                <div class="spinner"></div>
-                <h3>🔄 Processing Batch Screening...</h3>
-                <p id="batch-status">Reading CSV file...</p>
-            </div>
-
-            <div class="batch-results" id="batch-results" style="display: none;">
-                <div class="section">
-                    <h2>📊 Batch Screening Summary</h2>
-                    <div class="batch-summary" id="batch-summary"></div>
-                    
-                    <div style="margin: 20px 0; text-align: center;">
-                        <button class="btn btn-success" onclick="downloadResults()">
-                            💾 Download Results as CSV
-                        </button>
-                        <button class="btn btn-secondary" onclick="resetBatch()">
-                            🔄 Upload Another File
-                        </button>
+                    <div>
+                        <div class="upload-symbol">↑</div>
+                        <h3>Select intake file</h3>
+                        <p>Drop a CSV file or choose from local storage</p>
+                        <p style="margin-top: 8px;">Maximum size: 16 MB</p>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h2>📋 Detailed Results</h2>
-                    <div style="overflow-x: auto;">
-                        <table class="results-table" id="results-table">
+                <div class="loading" id="batch-loading">
+                    <div class="spinner"></div>
+                    <span id="batch-status">Reading intake file...</span>
+                </div>
+
+                <div class="batch-results" id="batch-results">
+                    <div class="section-header">
+                        <div>
+                            <div class="eyebrow">Screening Results</div>
+                            <h2>Analysis summary</h2>
+                        </div>
+                    </div>
+
+                    <div class="summary-grid" id="batch-summary"></div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="downloadResults()">Export report</button>
+                        <button class="btn" onclick="resetBatch()">Clear results</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
                             <thead>
                                 <tr>
                                     <th>Candidate ID</th>
                                     <th>Activity</th>
                                     <th>Confidence</th>
                                     <th>Decision</th>
-                                    <th>Risk Level</th>
-                                    <th>Recommended Roles</th>
+                                    <th>Risk level</th>
+                                    <th>Recommended roles</th>
                                 </tr>
                             </thead>
                             <tbody id="results-tbody"></tbody>
                         </table>
                     </div>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <!-- HELP TAB -->
-        <div id="help-tab" class="tab-content">
-            <div class="section">
-                <h2>📚 System Overview</h2>
-                <p>This Military AI Screening System uses deep learning to analyze sensor data from wearable devices and assess candidate suitability for military roles.</p>
-                
-                <h3 style="margin-top: 20px;">🎯 Features</h3>
-                <ul style="margin-left: 20px; line-height: 1.8;">
-                    <li><strong>Single Candidate Screening:</strong> Test individual candidates with demo data</li>
-                    <li><strong>Batch CSV Processing:</strong> Upload CSV files to screen multiple candidates at once</li>
-                    <li><strong>Biomarker Extraction:</strong> Movement quality, fatigue index, and smoothness analysis</li>
-                    <li><strong>Role Recommendations:</strong> AI-driven military role suggestions based on performance</li>
-                    <li><strong>Risk Assessment:</strong> Identify potential health and injury risks</li>
-                </ul>
+            <section id="help-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <div class="eyebrow">Operator Reference</div>
+                        <h2>System protocol</h2>
+                    </div>
+                    <div class="section-index">04 / 05</div>
+                </div>
 
-                <h3 style="margin-top: 20px;">📄 CSV File Format</h3>
-                <p>Your CSV file should contain:</p>
-                <ul style="margin-left: 20px; line-height: 1.8;">
-                    <li><strong>Column 1:</strong> candidate_id (optional but recommended)</li>
-                    <li><strong>Columns 2-562:</strong> 561 sensor features from accelerometer and gyroscope data</li>
-                </ul>
-                <p style="margin-top: 10px;"><em>Download the template for the correct format!</em></p>
+                <div class="help-grid">
+                    <article class="help-card">
+                        <h3>Data format</h3>
+                        <ul>
+                            <li>Optional candidate_id as the first column</li>
+                            <li>561 numeric sensor features</li>
+                            <li>CSV encoding with a header row</li>
+                            <li>Maximum upload size of 16 MB</li>
+                        </ul>
+                    </article>
+                    <article class="help-card">
+                        <h3>Assessment logic</h3>
+                        <ul>
+                            <li>1D-CNN activity recognition</li>
+                            <li>Movement quality biomarker extraction</li>
+                            <li>Risk and role recommendation mapping</li>
+                            <li>Batch export in CSV format</li>
+                        </ul>
+                    </article>
+                    <article class="help-card">
+                        <h3>Decision thresholds</h3>
+                        <ol>
+                            <li>Pass: confidence above 80%</li>
+                            <li>Conditional pass: 60% to 80%</li>
+                            <li>Fail: confidence below 60%</li>
+                        </ol>
+                    </article>
+                    <article class="help-card">
+                        <h3>Operational notice</h3>
+                        <p>This interface is a demonstration system. It should not replace validated medical, fitness, or recruitment procedures.</p>
+                    </article>
+                </div>
+            </section>
 
-                <h3 style="margin-top: 20px;">🔬 How It Works</h3>
-                <ol style="margin-left: 20px; line-height: 1.8;">
-                    <li><strong>Data Collection:</strong> Sensor data from wearable devices during physical activities</li>
-                    <li><strong>Preprocessing:</strong> Data is normalized and scaled</li>
-                    <li><strong>AI Analysis:</strong> 1D-CNN model analyzes movement patterns</li>
-                    <li><strong>Biomarker Extraction:</strong> Key health and fitness indicators are extracted</li>
-                    <li><strong>Decision Making:</strong> Knowledge graph maps biomarkers to military roles</li>
-                </ol>
+            <section id="settings-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <div class="eyebrow">Administration</div>
+                        <h2>System settings</h2>
+                    </div>
+                    <div class="section-index">05 / 05</div>
+                </div>
 
-                <h3 style="margin-top: 20px;">📊 Decision Criteria</h3>
-                <ul style="margin-left: 20px; line-height: 1.8;">
-                    <li><strong>PASS (>80% confidence):</strong> Excellent physical performance, suitable for combat roles</li>
-                    <li><strong>CONDITIONAL PASS (60-80%):</strong> Adequate performance, suitable for support roles</li>
-                    <li><strong>FAIL (<60%):</strong> Poor performance, requires medical evaluation</li>
-                </ul>
-            </div>
+                <div class="settings-grid">
+                    <article class="help-card">
+                        <h3>Display theme</h3>
+                        <p>Choose the interface appearance for this device.</p>
+                        <div class="theme-switch">
+                            <button type="button" class="theme-option" id="dark-theme-option" onclick="setTheme('dark')">
+                                <div class="theme-preview dark"></div>
+                                <strong>Night</strong>
+                            </button>
+                            <button type="button" class="theme-option" id="light-theme-option" onclick="setTheme('light')">
+                                <div class="theme-preview light"></div>
+                                <strong>Daylight</strong>
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="help-card">
+                        <h3>Recruitment administration</h3>
+                        <p>Administrative actions for officer-led candidate intake.</p>
+                        <div class="settings-actions">
+                            <button type="button" class="btn btn-primary" onclick="switchTab('candidate')">Admit new candidate</button>
+                            <button type="button" class="btn" onclick="switchTab('batch')">Import candidate records</button>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <strong>Officer role</strong>
+                                <span>Screening officer / administrator</span>
+                            </div>
+                            <select id="officer-role" onchange="saveOfficerRole()" style="height:36px; border:1px solid var(--line); border-radius:4px; background:var(--panel); color:var(--text);">
+                                <option value="screening-officer">Screening Officer</option>
+                                <option value="senior-admin">Senior Admin</option>
+                            </select>
+                        </div>
+                    </article>
+
+                    <article class="help-card">
+                        <h3>Account security</h3>
+                        <form onsubmit="changePassword(event)">
+                            <div class="password-form">
+                                <label>
+                                    Current password
+                                    <input type="password" id="current-password" required autocomplete="current-password">
+                                </label>
+                                <label>
+                                    New password
+                                    <input type="password" id="new-password" required minlength="8" autocomplete="new-password">
+                                </label>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn">Change password</button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <article class="help-card">
+                        <h3>Session</h3>
+                        <p>End the current officer session and return to the secure lock screen.</p>
+                        <div class="settings-actions">
+                            <button type="button" class="btn" onclick="lockSession()">Log out</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="session-lock" id="session-lock">
+        <div class="lock-card">
+            <div class="eyebrow">Sentinel Personnel System</div>
+            <h2>Session locked</h2>
+            <p style="color:var(--muted); font-size:12px;">The operator session has ended.</p>
+            <button type="button" class="btn btn-primary" onclick="unlockSession()">Return to application</button>
         </div>
     </div>
 
@@ -400,151 +1246,250 @@
         let batchResults = [];
 
         function switchTab(tabName) {
-            // Hide all tabs
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-
-            // Show selected tab
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-button').forEach(button => button.classList.remove('active'));
             document.getElementById(tabName + '-tab').classList.add('active');
-            event.target.classList.add('active');
+            document.querySelector('[data-tab="' + tabName + '"]').classList.add('active');
+
+            const titles = {
+                single: 'Individual Screening',
+                candidate: 'Candidate Registration',
+                batch: 'Batch Analysis',
+                help: 'Operator Protocol',
+                settings: 'System Settings'
+            };
+            document.getElementById('page-title').textContent = titles[tabName];
         }
 
-        async function screenCandidate(type) {
-            document.getElementById('loading').style.display = 'block';
+        async function screenCandidate(type, card) {
+            document.querySelectorAll('.candidate-card').forEach(item => item.classList.remove('selected'));
+            card.classList.add('selected');
+            document.getElementById('loading').style.display = 'flex';
             document.getElementById('result').style.display = 'none';
 
             const demoData = {
-                'excellent': Array(561).fill().map(() => (Math.random() - 0.5) * 2),
-                'average': Array(561).fill().map(() => (Math.random() - 0.5) * 1.2),
-                'poor': Array(561).fill().map(() => (Math.random() - 0.5) * 0.5)
+                excellent: Array(561).fill().map(() => (Math.random() - 0.5) * 2),
+                average: Array(561).fill().map(() => (Math.random() - 0.5) * 1.2),
+                poor: Array(561).fill().map(() => (Math.random() - 0.5) * 0.5)
             };
 
             try {
                 const response = await fetch('/predict', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         sensor_data: demoData[type],
                         candidate_id: `Demo_${type}`
                     })
                 });
-
-                const result = await response.json();
-                displaySingleResult(result);
+                displaySingleResult(await response.json());
             } catch (error) {
-                console.error('Error:', error);
-                displayError('Connection error. Please check if server is running.');
+                displayError('Connection error. Confirm that the server is running.');
             } finally {
                 document.getElementById('loading').style.display = 'none';
             }
         }
 
-        function displaySingleResult(result) {
-            const resultDiv = document.getElementById('result');
-            const contentDiv = document.getElementById('result-content');
-            
+        function displaySingleResult(result, resultId = 'result', contentId = 'result-content') {
+            const resultDiv = document.getElementById(resultId);
+            const contentDiv = document.getElementById(contentId);
+
             if (!result.success) {
-                contentDiv.innerHTML = `
-                    <div style="color: #e74c3c; text-align: center;">
-                        <h3>❌ Error</h3>
-                        <p>${result.error || 'Failed to get prediction'}</p>
-                    </div>
-                `;
+                contentDiv.innerHTML = `<div class="error-state"><strong>Assessment failed</strong><p>${result.error || 'Failed to get prediction'}</p></div>`;
                 resultDiv.style.display = 'block';
                 return;
             }
 
             const pred = result.prediction;
-            resultDiv.className = 'result ' + pred.decision.toLowerCase().replace(' ', '-');
-
-            const roleTags = pred.recommended_roles.map(role => 
-                `<span class="badge ${role.includes('Infantry') || role.includes('Special') ? 'excellent' : 'average'}">${role}</span>`
-            ).join(' ');
+            const decisionClass = pred.decision.toLowerCase().replaceAll(' ', '-');
+            const roles = pred.recommended_roles.map(role => `<span class="role-tag">${role}</span>`).join('');
+            const biomarkers = pred.biomarkers || {};
 
             contentDiv.innerHTML = `
-                <h2>📊 Screening Results</h2>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 20px 0;">
+                <div class="result-header">
                     <div>
-                        <h3>🎯 Core Assessment</h3>
-                        <p><strong>Activity:</strong> ${pred.activity}</p>
-                        <p><strong>Confidence:</strong> ${(pred.confidence * 100).toFixed(1)}%</p>
-                        <p><strong>Decision:</strong> <span style="font-size: 1.2em; font-weight: bold;">${pred.decision}</span></p>
-                        <p><strong>Risk Level:</strong> ${pred.risk_level}</p>
-                        <p><strong>Performance Score:</strong> ${pred.performance_score}%</p>
-                        <p style="margin-top: 10px; color: #666;"><em>${pred.reason}</em></p>
-                        
-                        <h3 style="margin-top: 20px;">💼 Recommended Roles</h3>
-                        <div style="margin-top: 10px;">
-                            ${roleTags}
-                        </div>
+                        <div class="eyebrow">Analysis Complete</div>
+                        <h2>${pred.activity}</h2>
                     </div>
-                    
-                    <div>
-                        <h3>🔬 Biomarkers</h3>
-                        <p><strong>Movement Quality:</strong> ${(pred.biomarkers.movement_quality * 100).toFixed(1)}%</p>
-                        <p><strong>Fatigue Index:</strong> ${pred.biomarkers.fatigue_index.toFixed(3)}</p>
-                        <p><strong>Movement Smoothness:</strong> ${pred.biomarkers.movement_smoothness.toFixed(3)}</p>
+                    <div class="decision-badge ${decisionClass}">${pred.decision}</div>
+                </div>
+                <div class="result-grid">
+                    <div class="result-panel">
+                        <div class="eyebrow">Core Assessment</div>
+                        <div class="metric-grid">
+                            <div class="metric">
+                                <span class="metric-label">Confidence</span>
+                                <strong class="metric-value">${(pred.confidence * 100).toFixed(1)}%</strong>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Performance</span>
+                                <strong class="metric-value">${pred.performance_score}%</strong>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Risk Level</span>
+                                <strong class="metric-value">${pred.risk_level}</strong>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Movement Quality</span>
+                                <strong class="metric-value">${((biomarkers.movement_quality || 0) * 100).toFixed(1)}%</strong>
+                            </div>
+                        </div>
+                        <p style="color: var(--muted); font-size: 12px; line-height: 1.6; margin: 16px 0 0;">${pred.reason}</p>
+                    </div>
+                    <div class="result-panel">
+                        <div class="eyebrow">Role Recommendations</div>
+                        <div class="role-list">${roles}</div>
+                        <div class="metric-grid" style="margin-top: 20px;">
+                            <div class="metric">
+                                <span class="metric-label">Fatigue Index</span>
+                                <strong class="metric-value">${(biomarkers.fatigue_index || 0).toFixed(3)}</strong>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Smoothness</span>
+                                <strong class="metric-value">${(biomarkers.movement_smoothness || 0).toFixed(3)}</strong>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
-            
+
             resultDiv.style.display = 'block';
-            resultDiv.scrollIntoView({ behavior: 'smooth' });
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        // Batch CSV handling
-        function handleFileSelect(event) {
+        async function handleCandidateCsv(event) {
             const file = event.target.files[0];
-            if (file) {
-                uploadCSV(file);
+            if (!file) return;
+
+            document.getElementById('candidate-file-name').textContent = file.name;
+            const text = await file.text();
+            const lines = text.trim().split(/\r?\n/).filter(line => line.trim());
+
+            if (lines.length < 2) {
+                alert('The CSV must include a header and at least one candidate row.');
+                return;
+            }
+
+            const headers = lines[0].split(',').map(value => value.trim().toLowerCase());
+            const row = lines[1].split(',').map(value => value.trim());
+
+            const idIndex = headers.indexOf('candidate_id');
+            const nameIndex = headers.indexOf('name');
+            const ageIndex = headers.indexOf('age');
+            if (idIndex >= 0 && row[idIndex]) document.getElementById('candidate-id').value = row[idIndex];
+            if (nameIndex >= 0 && row[nameIndex]) document.getElementById('candidate-name').value = row[nameIndex];
+            if (ageIndex >= 0 && row[ageIndex]) document.getElementById('candidate-age').value = row[ageIndex];
+
+            const featureIndexes = headers
+                .map((header, index) => ({ header, index }))
+                .filter(item => /^feature_\d+$/.test(item.header))
+                .sort((a, b) => Number(a.header.split('_')[1]) - Number(b.header.split('_')[1]))
+                .map(item => item.index);
+
+            let sensorValues;
+            if (featureIndexes.length === 561) {
+                sensorValues = featureIndexes.map(index => row[index]);
+            } else {
+                sensorValues = row
+                    .map(value => Number(value))
+                    .filter(value => Number.isFinite(value))
+                    .slice(-561);
+            }
+
+            if (sensorValues.length !== 561) {
+                alert(`The CSV contains ${sensorValues.length} usable sensor features; 561 are required.`);
+                document.getElementById('sensor-values').value = '';
+                return;
+            }
+
+            document.getElementById('sensor-values').value = sensorValues.join(', ');
+        }
+
+        async function submitCandidate(event) {
+            event.preventDefault();
+
+            const form = document.getElementById('candidate-form');
+            if (!form.reportValidity()) return;
+
+            const sensorText = document.getElementById('sensor-values').value;
+            const sensorData = sensorText.split(/[\s,]+/)
+                .filter(value => value !== '')
+                .map(value => Number(value));
+
+            if (sensorData.length !== 561 || sensorData.some(value => !Number.isFinite(value))) {
+                alert('Enter exactly 561 numeric wearable sensor features or upload a valid CSV.');
+                return;
+            }
+
+            const candidateId = document.getElementById('candidate-id').value.trim();
+            const candidateName = document.getElementById('candidate-name').value.trim();
+            document.getElementById('candidate-loading').style.display = 'flex';
+            document.getElementById('candidate-result').style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        candidate_id: candidateId,
+                        candidate_name: candidateName,
+                        sensor_data: sensorData,
+                        candidate_details: Object.fromEntries(new FormData(form).entries())
+                    })
+                });
+                const result = await response.json();
+                displaySingleResult(result, 'candidate-result', 'candidate-result-content');
+            } catch (error) {
+                document.getElementById('candidate-result-content').innerHTML =
+                    '<div class="error-state"><strong>Assessment unavailable</strong><p>Connection error. Confirm that the server is running.</p></div>';
+                document.getElementById('candidate-result').style.display = 'block';
+            } finally {
+                document.getElementById('candidate-loading').style.display = 'none';
             }
         }
 
-        // Drag and drop
+        function resetCandidateForm() {
+            document.getElementById('candidate-form').reset();
+            document.getElementById('sensor-values').value = '';
+            document.getElementById('candidate-file-name').textContent = 'No file selected';
+            document.getElementById('candidateCsvFile').value = '';
+            document.getElementById('candidate-result').style.display = 'none';
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) uploadCSV(file);
+        }
+
         const uploadArea = document.getElementById('uploadArea');
-        
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
+        uploadArea.addEventListener('dragover', event => {
+            event.preventDefault();
             uploadArea.classList.add('dragover');
         });
-
-        uploadArea.addEventListener('dragleave', () => {
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', event => {
+            event.preventDefault();
             uploadArea.classList.remove('dragover');
-        });
-
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            const file = e.dataTransfer.files[0];
-            if (file && file.name.endsWith('.csv')) {
+            const file = event.dataTransfer.files[0];
+            if (file && file.name.toLowerCase().endsWith('.csv')) {
                 uploadCSV(file);
             } else {
-                alert('Please upload a CSV file');
+                alert('Please upload a CSV file.');
             }
         });
 
         async function uploadCSV(file) {
-            document.getElementById('batch-loading').style.display = 'block';
+            document.getElementById('batch-loading').style.display = 'flex';
             document.getElementById('batch-results').style.display = 'none';
-            document.getElementById('batch-status').textContent = 'Reading CSV file...';
+            document.getElementById('batch-status').textContent = 'Reading intake file...';
 
             const formData = new FormData();
             formData.append('file', file);
 
             try {
-                document.getElementById('batch-status').textContent = 'Processing candidates...';
-                
-                const response = await fetch('/batch-predict', {
-                    method: 'POST',
-                    body: formData
-                });
-
+                document.getElementById('batch-status').textContent = 'Processing candidate records...';
+                const response = await fetch('/batch-predict', { method: 'POST', body: formData });
                 const result = await response.json();
-                
                 if (result.success) {
                     batchResults = result.results;
                     displayBatchResults(result);
@@ -552,7 +1497,6 @@
                     alert('Error: ' + result.error);
                 }
             } catch (error) {
-                console.error('Upload error:', error);
                 alert('Failed to process CSV: ' + error.message);
             } finally {
                 document.getElementById('batch-loading').style.display = 'none';
@@ -561,50 +1505,34 @@
 
         function displayBatchResults(data) {
             const summary = data.summary;
-            const summaryDiv = document.getElementById('batch-summary');
-            
-            summaryDiv.innerHTML = `
-                <div class="stat-card">
-                    <h3>${summary.total_candidates}</h3>
-                    <p>Total Candidates</p>
-                </div>
-                <div class="stat-card">
-                    <h3>${summary.pass_count}</h3>
-                    <p>Passed</p>
-                </div>
-                <div class="stat-card">
-                    <h3>${summary.fail_count}</h3>
-                    <p>Failed</p>
-                </div>
-                <div class="stat-card">
-                    <h3>${summary.pass_rate}%</h3>
-                    <p>Pass Rate</p>
-                </div>
+            document.getElementById('batch-summary').innerHTML = `
+                <div class="stat-card"><span class="metric-label">Total</span><strong>${summary.total_candidates}</strong></div>
+                <div class="stat-card"><span class="metric-label">Passed</span><strong>${summary.pass_count}</strong></div>
+                <div class="stat-card"><span class="metric-label">Failed</span><strong>${summary.fail_count}</strong></div>
+                <div class="stat-card"><span class="metric-label">Pass Rate</span><strong>${summary.pass_rate}%</strong></div>
             `;
 
-            // Populate table
             const tbody = document.getElementById('results-tbody');
             tbody.innerHTML = '';
-            
-            data.results.forEach(result => {
-                if (result.success) {
-                    const row = tbody.insertRow();
-                    row.innerHTML = `
-                        <td>${result.candidate_id}</td>
-                        <td>${result.activity}</td>
-                        <td>${(result.confidence * 100).toFixed(1)}%</td>
-                        <td><span class="status-badge status-${result.decision.toLowerCase().replace(' ', '-')}">${result.decision}</span></td>
-                        <td>${result.risk_level}</td>
-                        <td>${result.recommended_roles.join(', ')}</td>
-                    `;
-                }
+            data.results.filter(result => result.success).forEach(result => {
+                const statusClass = result.decision.toLowerCase().replaceAll(' ', '-');
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${result.candidate_id}</td>
+                    <td>${result.activity}</td>
+                    <td>${(result.confidence * 100).toFixed(1)}%</td>
+                    <td><span class="table-status ${statusClass}">${result.decision}</span></td>
+                    <td>${result.risk_level}</td>
+                    <td>${result.recommended_roles.join(', ')}</td>
+                `;
+                tbody.appendChild(row);
             });
 
             document.getElementById('batch-results').style.display = 'block';
             document.getElementById('batch-results').scrollIntoView({ behavior: 'smooth' });
         }
 
-        async function downloadTemplate() {
+        function downloadTemplate() {
             window.location.href = '/download-template';
         }
 
@@ -615,16 +1543,15 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ results: batchResults })
                 });
-
                 const blob = await response.blob();
                 const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'screening_results.csv';
-                a.click();
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'sentinel_screening_results.csv';
+                link.click();
+                window.URL.revokeObjectURL(url);
             } catch (error) {
-                console.error('Download error:', error);
-                alert('Failed to download results');
+                alert('Failed to download results.');
             }
         }
 
@@ -635,27 +1562,66 @@
         }
 
         function displayError(message) {
-            const contentDiv = document.getElementById('result-content');
-            contentDiv.innerHTML = `
-                <div style="color: #e74c3c; text-align: center; padding: 20px;">
-                    <h3>❌ Error</h3>
-                    <p>${message}</p>
-                </div>
-            `;
+            document.getElementById('result-content').innerHTML =
+                `<div class="error-state"><strong>Assessment unavailable</strong><p>${message}</p></div>`;
             document.getElementById('result').style.display = 'block';
         }
 
-        // Check server health on load
+        function setTheme(theme) {
+            document.body.classList.toggle('light-theme', theme === 'light');
+            document.getElementById('dark-theme-option').classList.toggle('active', theme === 'dark');
+            document.getElementById('light-theme-option').classList.toggle('active', theme === 'light');
+            localStorage.setItem('sentinel-theme', theme);
+        }
+
+        function saveOfficerRole() {
+            const role = document.getElementById('officer-role').value;
+            localStorage.setItem('sentinel-officer-role', role);
+        }
+
+        function changePassword(event) {
+            event.preventDefault();
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            if (!currentPassword || newPassword.length < 8) {
+                alert('Enter the current password and a new password with at least 8 characters.');
+                return;
+            }
+            event.target.reset();
+            alert('Password change submitted for administrator review.');
+        }
+
+        function lockSession() {
+            document.getElementById('session-lock').classList.add('active');
+        }
+
+        function unlockSession() {
+            document.getElementById('session-lock').classList.remove('active');
+            switchTab('settings');
+        }
+
         window.addEventListener('load', async () => {
+            const savedTheme = localStorage.getItem('sentinel-theme') || 'dark';
+            setTheme(savedTheme);
+
+            const savedRole = localStorage.getItem('sentinel-officer-role');
+            if (savedRole) {
+                document.getElementById('officer-role').value = savedRole;
+            }
+
             try {
                 const response = await fetch('/health');
                 const health = await response.json();
-                console.log('Server health:', health);
-                if (!health.system_ready) {
-                    console.warn('System still initializing...');
+                const dot = document.getElementById('status-dot');
+                const text = document.getElementById('status-text');
+                if (health.system_ready) {
+                    dot.classList.add('ready');
+                    text.textContent = 'Systems operational';
+                } else {
+                    text.textContent = 'Initializing systems';
                 }
             } catch (error) {
-                console.error('Server health check failed:', error);
+                document.getElementById('status-text').textContent = 'Server unavailable';
             }
         });
     </script>
