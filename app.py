@@ -373,16 +373,30 @@ def batch_predict():
                 'error': f'CSV must have at least 561 feature columns. Found: {df.shape[1]}'
             })
         
-        # Check for candidate ID column
+        # Resolve candidate identity and numeric feature columns separately.
         has_id = 'candidate_id' in df.columns or 'id' in df.columns
-        
-        if has_id:
-            id_col = 'candidate_id' if 'candidate_id' in df.columns else 'id'
-            candidate_ids = df[id_col].tolist()
-            feature_cols = [col for col in df.columns if col != id_col][:561]
+        id_col = 'candidate_id' if 'candidate_id' in df.columns else ('id' if 'id' in df.columns else None)
+        candidate_ids = df[id_col].tolist() if id_col else [f"Candidate_{i+1:03d}" for i in range(len(df))]
+
+        non_feature_columns = {
+            'candidate_id', 'id', 'name', 'full_name', 'age', 'gender',
+            'unit', 'date', 'status', 'activity'
+        }
+        feature_cols = [
+            col for col in df.select_dtypes(include=[np.number]).columns
+            if str(col).lower() not in non_feature_columns
+        ]
+
+        if len(feature_cols) < 561:
+            feature_cols = [col for col in df.columns if str(col).lower() not in non_feature_columns][:561]
         else:
-            candidate_ids = [f"Candidate_{i+1:03d}" for i in range(len(df))]
-            feature_cols = df.columns[:561].tolist()
+            feature_cols = feature_cols[:561]
+
+        if len(feature_cols) < 561:
+            return jsonify({
+                'success': False,
+                'error': f'Could not find 561 numeric feature columns. Found: {len(feature_cols)}'
+            })
         
         # Process all candidates
         results = []
@@ -391,6 +405,10 @@ def batch_predict():
             candidate_id = candidate_ids[idx]
             
             result = process_single_candidate(sensor_data, candidate_id)
+            row = df.iloc[idx]
+            result['name'] = str(row['name']) if 'name' in df.columns and pd.notna(row['name']) else str(candidate_id)
+            result['age'] = int(row['age']) if 'age' in df.columns and pd.notna(row['age']) else None
+            result['gender'] = str(row['gender']) if 'gender' in df.columns and pd.notna(row['gender']) else None
             results.append(result)
         
         # Calculate summary
@@ -427,12 +445,17 @@ def download_template():
         writer = csv.writer(output)
         
         # Header
-        header = ['candidate_id'] + [f'feature_{i}' for i in range(561)]
+        header = ['candidate_id', 'name', 'age', 'gender'] + [f'feature_{i}' for i in range(561)]
         writer.writerow(header)
         
         # Sample rows with realistic data
         for i in range(5):
-            row = [f'CANDIDATE_{i+1:03d}'] + list(np.random.randn(561))
+            row = [
+                f'CANDIDATE_{i+1:03d}',
+                f'Candidate {i+1}',
+                18 + i,
+                'Not specified'
+            ] + list(np.random.randn(561))
             writer.writerow(row)
         
         output.seek(0)
